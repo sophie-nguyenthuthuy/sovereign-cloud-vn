@@ -29,7 +29,7 @@ jobs:
           --health-cmd "pg_isready -U scvn"
           --health-interval 10s --health-timeout 5s --health-retries 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: actions/setup-go@v5
         with:
           go-version: "1.22"
@@ -63,7 +63,7 @@ jobs:
       run:
         working-directory: apps/portal
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -81,7 +81,7 @@ jobs:
       matrix:
         env: [dc-hn, dc-hcm]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: hashicorp/setup-terraform@v3
         with: { terraform_version: 1.7.5 }
       - name: Format
@@ -96,7 +96,7 @@ jobs:
     name: Helm lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: azure/setup-helm@v4
         with: { version: v3.15.0 }
       - run: helm lint infrastructure/helm/sovereign-cloud
@@ -112,7 +112,7 @@ jobs:
     name: Docs check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Ensure compliance index exists
         run: |
           for f in docs/compliance/decree-53-2022.md docs/compliance/data-residency.md docs/compliance/audit-logging.md docs/compliance/mps-access.md; do
