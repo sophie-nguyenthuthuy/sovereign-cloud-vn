@@ -1,0 +1,17 @@
+all:
+  vars:
+    scvn_region: vn-hn-1
+    scvn_metro: HN
+    ansible_python_interpreter: /usr/bin/python3
+  children:
+    control_plane:
+      hosts:
+        cp-hn-a-01.local: { ansible_host: 10.10.1.11 }
+        cp-hn-b-01.local: { ansible_host: 10.10.2.11 }
+        cp-hn-a-02.local: { ansible_host: 10.10.1.12 }
+    workers:
+      hosts:
+        wk-hn-a-[01:08].local:
+    bmc:
+      hosts:
+        bmc-hn-a-[01:08].local:

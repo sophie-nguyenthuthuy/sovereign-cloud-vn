@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: sovereign-cloud
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - region: vn-hn-1
+            cluster: https://kubernetes.vn-hn-1.scvn.local
+            values: values-dc-hn.yaml
+          - region: vn-hcm-1
+            cluster: https://kubernetes.vn-hcm-1.scvn.local
+            values: values-dc-hcm.yaml
+  template:
+    metadata:
+      name: "sovereign-cloud-{{region}}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/scvn/sovereign-cloud-vn.git
+        targetRevision: HEAD
+        path: infrastructure/helm/sovereign-cloud
+        helm:
+          valueFiles: ["{{values}}"]
+      destination:
+        server: "{{cluster}}"
+        namespace: sovereign-cloud
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true

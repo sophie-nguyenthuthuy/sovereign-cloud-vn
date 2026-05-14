@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: sovereign-cloud
+spec:
+  replicas: 3
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+        scvn.io/region: vn-hn-1
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: api
+          image: registry.vn-hn-1.scvn.local/api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SCVN_API_REGION
+              value: vn-hn-1
+            - { name: SCVN_API_DATABASE_URL, valueFrom: { secretKeyRef: { name: api-db, key: url } } }
+            - { name: SCVN_API_JWT_PUBLIC_KEY, valueFrom: { secretKeyRef: { name: api-jwt, key: pubkey.pem } } }
+            - name: SCVN_API_OTLP_ENDPOINT
+              value: tempo.observability:4317
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits:   { cpu: 1,    memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8080 }
+            initialDelaySeconds: 2
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: sovereign-cloud
+spec:
+  selector: { app: api }
+  ports:
+    - port: 80
+      targetPort: 8080
+  type: ClusterIP

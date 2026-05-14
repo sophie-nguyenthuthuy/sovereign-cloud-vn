@@ -1,0 +1,57 @@
+---
+# Default-deny egress so that cluster workloads only egress to:
+#   - in-cluster DNS
+#   - other namespaces inside the same region
+#   - a narrow allow-list of in-VN external endpoints (GDT e-invoice, VNNIC, etc.)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-egress
+  namespace: sovereign-cloud
+spec:
+  podSelector: {}
+  policyTypes: ["Egress"]
+  egress: []
+---
+# Explicit allow for DNS within cluster.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: sovereign-cloud
+spec:
+  podSelector: {}
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+# Allow billing service to call GDT e-invoice (whitelisted CIDRs).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-billing-egress-gdt
+  namespace: sovereign-cloud
+spec:
+  podSelector:
+    matchLabels:
+      app: billing
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - ipBlock:
+            # hoadondientu.gdt.gov.vn — provider-supplied CIDR; placeholder.
+            cidr: 203.162.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443

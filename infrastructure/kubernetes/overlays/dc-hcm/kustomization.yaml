@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: sovereign-cloud
+resources:
+  - ../../base
+patches:
+  - target: { kind: Namespace, name: sovereign-cloud }
+    patch: |-
+      - op: replace
+        path: /metadata/labels/scvn.io~1region
+        value: vn-hcm-1
+  - target: { kind: Deployment, name: api }
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0/value
+        value: vn-hcm-1

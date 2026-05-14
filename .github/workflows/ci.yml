@@ -1,0 +1,125 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    name: Go (lint + test)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: scvn
+          POSTGRES_PASSWORD: scvn
+          POSTGRES_DB: scvn
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U scvn"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: true
+      - name: Verify modules
+        run: |
+          for d in apps/api services/billing services/compliance services/k8s-broker services/baremetal services/contracts packages/sdk-go; do
+            (cd "$d" && go mod tidy -diff || (echo "go mod not tidy in $d"; exit 1))
+          done
+      - name: Lint
+        uses: golangci/golangci-lint-action@v6
+        with:
+          version: latest
+          args: --timeout 5m
+      - name: Test
+        env:
+          DATABASE_URL: postgres://scvn:scvn@localhost:5432/scvn?sslmode=disable
+        run: |
+          go test -race -count=1 \
+            ./apps/api/... \
+            ./services/billing/... \
+            ./services/compliance/... \
+            ./services/k8s-broker/... \
+            ./services/baremetal/... \
+            ./services/contracts/...
+
+  portal:
+    name: Portal (lint + test + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/portal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: pnpm/action-setup@v4
+        with: { version: 9 }
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+
+  terraform:
+    name: Terraform validate
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        env: [dc-hn, dc-hcm]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: 1.7.5 }
+      - name: Format
+        run: terraform fmt -check -recursive infrastructure/terraform
+      - name: Validate
+        run: |
+          cd infrastructure/terraform/envs/${{ matrix.env }}
+          terraform init -backend=false
+          terraform validate
+
+  helm:
+    name: Helm lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with: { version: v3.15.0 }
+      - run: helm lint infrastructure/helm/sovereign-cloud
+      - run: |
+          # Residency assertion must reject a non-VN region.
+          if helm template infrastructure/helm/sovereign-cloud \
+             --set global.region=us-east-1 > /dev/null 2>&1; then
+            echo "ERROR: helm chart accepted us-east-1, residency check broken"
+            exit 1
+          fi
+
+  docs:
+    name: Docs check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure compliance index exists
+        run: |
+          for f in docs/compliance/decree-53-2022.md docs/compliance/data-residency.md docs/compliance/audit-logging.md docs/compliance/mps-access.md; do
+            test -s "$f" || (echo "missing $f"; exit 1)
+          done
+      - name: Ensure VI contracts exist
+        run: |
+          test -s contracts/master-service-agreement.vi.md
+          test -s contracts/data-processing-addendum.vi.md
+          test -s contracts/sla.vi.md

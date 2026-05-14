@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing
+  namespace: sovereign-cloud
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: billing }
+  template:
+    metadata:
+      labels: { app: billing, scvn.io/region: vn-hn-1 }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: billing
+          image: registry.vn-hn-1.scvn.local/billing:latest
+          ports: [{ containerPort: 8081 }]
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits:   { cpu: 500m, memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          livenessProbe: { httpGet: { path: /healthz, port: 8081 } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: billing
+  namespace: sovereign-cloud
+spec:
+  selector: { app: billing }
+  ports: [{ port: 80, targetPort: 8081 }]

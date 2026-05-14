@@ -1,0 +1,10 @@
+global:
+  region: vn-hcm-1
+  registry: registry.vn-hcm-1.scvn.local
+
+billing:
+  einvoice:
+    seriesSuffix: "HCM"
+
+portal:
+  hostname: "portal.vn-hcm-1.scvn.example"

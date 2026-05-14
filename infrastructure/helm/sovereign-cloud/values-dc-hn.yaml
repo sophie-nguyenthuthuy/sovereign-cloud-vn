@@ -1,0 +1,10 @@
+global:
+  region: vn-hn-1
+  registry: registry.vn-hn-1.scvn.local
+
+billing:
+  einvoice:
+    seriesSuffix: "HN1"
+
+portal:
+  hostname: "portal.vn-hn-1.scvn.example"

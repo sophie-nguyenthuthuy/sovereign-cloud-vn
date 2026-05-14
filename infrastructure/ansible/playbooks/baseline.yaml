@@ -1,0 +1,46 @@
+---
+# Baseline hardening for SCVN bare-metal hosts.
+# Aligns with CIS Ubuntu 22.04 LTS Benchmark v2.0 (partial).
+
+- name: Baseline hardening
+  hosts: all:!bmc
+  become: true
+  tasks:
+    - name: Ensure scvn_region tag
+      ansible.builtin.lineinfile:
+        path: /etc/scvn/region
+        line: "{{ scvn_region }}"
+        create: true
+        mode: "0644"
+
+    - name: Disable root SSH
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?PermitRootLogin"
+        line: "PermitRootLogin no"
+      notify: restart sshd
+
+    - name: Disable password SSH auth
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?PasswordAuthentication"
+        line: "PasswordAuthentication no"
+      notify: restart sshd
+
+    - name: Install auditd
+      ansible.builtin.apt:
+        name: auditd
+        state: present
+        update_cache: true
+
+    - name: Enable and start auditd
+      ansible.builtin.service:
+        name: auditd
+        state: started
+        enabled: true
+
+  handlers:
+    - name: restart sshd
+      ansible.builtin.service:
+        name: ssh
+        state: restarted

@@ -1,0 +1,98 @@
+openapi: 3.1.0
+info:
+  title: Sovereign Cloud VN — Control Plane API
+  version: 0.1.0
+  description: |
+    REST surface of the control plane. Every mutation is audited
+    (`services/compliance/audit_events`). Cross-region writes are rejected with
+    HTTP 451 per Decree 53/2022 Art. 26.
+
+servers:
+  - url: https://api.vn-hn-1.scvn.example
+    description: Hanoi region
+  - url: https://api.vn-hcm-1.scvn.example
+    description: Ho Chi Minh City region
+
+security:
+  - bearer: []
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT (Ed25519)
+
+  schemas:
+    Region:
+      type: object
+      properties:
+        code:    { type: string, enum: [vn-hn-1, vn-hcm-1, vn-dn-1] }
+        metro:   { type: string }
+        country: { type: string, enum: [VN] }
+        active:  { type: boolean }
+    Cluster:
+      type: object
+      properties:
+        id:                 { type: string, format: uuid }
+        name:               { type: string }
+        region:             { $ref: "#/components/schemas/Region/properties/code" }
+        kubernetes_version: { type: string }
+        status:             { type: string, enum: [Pending, Provisioning, Running, Updating, Deleting, Failed] }
+    Error:
+      type: object
+      properties:
+        error:  { type: string }
+        status: { type: integer }
+
+paths:
+  /healthz:
+    get:
+      summary: Liveness
+      responses: { "200": { description: ok } }
+  /v1/regions:
+    get:
+      summary: List operating regions
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Region" }
+  /v1/tenants/{tenant}/clusters:
+    parameters:
+      - in: path
+        name: tenant
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      summary: List clusters
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Cluster" } }
+    post:
+      summary: Create cluster
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, region, kubernetes_version, control_plane_size, node_pool_count]
+              properties:
+                name:               { type: string }
+                region:             { type: string }
+                kubernetes_version: { type: string }
+                control_plane_size: { type: string, enum: [small, medium, large] }
+                node_pool_count:    { type: integer, minimum: 1 }
+      responses:
+        "202": { description: provisioning }
+        "451":
+          description: data residency violation
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Error" } }

@@ -1,0 +1,56 @@
+global:
+  region: vn-hn-1                    # vn-hn-1 | vn-hcm-1 | vn-dn-1
+  registry: registry.vn-hn-1.scvn.local
+  imageTag: latest
+  imagePullPolicy: IfNotPresent
+  # Residency policy: refuse to install if region is not VN.
+  residency:
+    enforce: true
+    allowedCountries: ["VN"]
+
+api:
+  enabled: true
+  replicas: 3
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits:   { cpu: 1,    memory: 512Mi }
+
+billing:
+  enabled: true
+  replicas: 2
+  einvoice:
+    provider: "vnpt"                 # vnpt | misa | viettel | direct-gdt
+    mode: "co-ma"
+    seriesSuffix: "HN1"
+
+compliance:
+  enabled: true
+  replicas: 2
+  retentionMonths: 26                # 24 mandated + 2 grace
+  audit:
+    sealMode: "compliance"           # object-lock mode
+
+k8sBroker:
+  enabled: true
+  replicas: 2
+
+baremetal:
+  enabled: true
+  replicas: 2
+
+contracts:
+  enabled: true
+  replicas: 2
+
+portal:
+  enabled: true
+  replicas: 3
+  hostname: "portal.scvn.example"
+
+observability:
+  prometheus:
+    retentionDays: 30
+  loki:
+    retentionDays: 30
+  tempo:
+    retentionDays: 7

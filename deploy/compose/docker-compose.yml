@@ -1,0 +1,72 @@
+name: scvn
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: scvn
+      POSTGRES_PASSWORD: scvn
+      POSTGRES_DB: scvn
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "scvn"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  nats:
+    image: nats:2.10-alpine
+    command: ["-js"]
+    ports: ["4222:4222", "8222:8222"]
+
+  api:
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    environment:
+      SCVN_API_HTTP_ADDR: ":8080"
+      SCVN_API_REGION: vn-hn-1
+      SCVN_API_DATABASE_URL: postgres://scvn:scvn@postgres:5432/scvn?sslmode=disable
+      SCVN_API_JWT_PUBLIC_KEY: |
+        -----BEGIN PUBLIC KEY-----
+        MCowBQYDK2VwAyEA0000000000000000000000000000000000000000000=
+        -----END PUBLIC KEY-----
+    depends_on:
+      postgres: { condition: service_healthy }
+    ports: ["8080:8080"]
+
+  billing:
+    build: { context: ../.., dockerfile: services/billing/Dockerfile }
+    environment: { SCVN_BILLING_HTTP_ADDR: ":8081" }
+    ports: ["8081:8081"]
+
+  compliance:
+    build: { context: ../.., dockerfile: services/compliance/Dockerfile }
+    environment: { SCVN_COMPLIANCE_HTTP_ADDR: ":8082" }
+    ports: ["8082:8082"]
+
+  k8s-broker:
+    build: { context: ../.., dockerfile: services/k8s-broker/Dockerfile }
+    environment: { SCVN_K8S_BROKER_HTTP_ADDR: ":8083" }
+    ports: ["8083:8083"]
+
+  baremetal:
+    build: { context: ../.., dockerfile: services/baremetal/Dockerfile }
+    environment: { SCVN_BAREMETAL_HTTP_ADDR: ":8084" }
+    ports: ["8084:8084"]
+
+  contracts:
+    build: { context: ../.., dockerfile: services/contracts/Dockerfile }
+    environment: { SCVN_CONTRACTS_HTTP_ADDR: ":8085" }
+    ports: ["8085:8085"]
+
+  portal:
+    profiles: ["dev"]
+    build: { context: ../.., dockerfile: apps/portal/Dockerfile }
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata: {}

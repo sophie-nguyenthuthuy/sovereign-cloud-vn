@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package scvn.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/scvn/sovereign-cloud-vn/packages/proto/gen/go/v1;scvnv1";
+
+message Invoice {
+  string id = 1;
+  string tenant_id = 2;
+  string series = 3;                    // ký hiệu (Circular 78/2021)
+  int64  invoice_no = 4;                // số hoá đơn
+  google.protobuf.Timestamp issued_at = 5;
+  string seller_tax_no = 6;
+  string buyer_tax_no = 7;
+  string buyer_name = 8;
+  string buyer_address = 9;
+  repeated InvoiceLine lines = 10;
+  int64 net_vnd = 11;
+  int64 vat_vnd = 12;
+  int64 total_vnd = 13;
+  Mode mode = 14;
+  string gdt_code = 15;
+}
+
+message InvoiceLine {
+  string sku = 1;
+  string name_vi = 2;
+  int64 quantity = 3;
+  string unit = 4;
+  int64 unit_price_vnd = 5;
+  int64 subtotal_vnd = 6;
+  int32 vat_rate = 7;
+}
+
+enum Mode {
+  MODE_UNSPECIFIED = 0;
+  MODE_WITH_CODE = 1;     // có mã của cơ quan thuế
+  MODE_WITHOUT_CODE = 2;  // không có mã
+}

@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package scvn.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/scvn/sovereign-cloud-vn/packages/proto/gen/go/v1;scvnv1";
+
+// AuditEvent is the canonical audit record. Append-only.
+// Decree 53/2022 Art. 26 requires ≥ 24 months retention.
+message AuditEvent {
+  string id = 1;                              // ULID
+  google.protobuf.Timestamp at = 2;
+  string actor = 3;                           // sub claim
+  string action = 4;                          // dotted e.g. k8s.cluster.create
+  string resource = 5;                        // URN
+  string region = 6;                          // vn-hn-1, vn-hcm-1, ...
+  Outcome outcome = 7;
+  map<string, string> attributes = 8;
+  string prev_hash = 9;                       // sha256 hex
+  string hash = 10;
+  string signature = 11;                      // ed25519 hex
+}
+
+enum Outcome {
+  OUTCOME_UNSPECIFIED = 0;
+  OUTCOME_ALLOW = 1;
+  OUTCOME_DENY = 2;
+  OUTCOME_ERROR = 3;
+}
+
+service AuditService {
+  rpc Append(AppendRequest) returns (AppendResponse);
+  rpc Stream(StreamRequest) returns (stream AuditEvent);
+}
+
+message AppendRequest { AuditEvent event = 1; }
+message AppendResponse { string id = 1; }
+
+message StreamRequest {
+  string region = 1;
+  google.protobuf.Timestamp since = 2;
+}

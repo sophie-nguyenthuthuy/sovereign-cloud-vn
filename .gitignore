@@ -1,0 +1,66 @@
+# Binaries
+bin/
+dist/
+build/
+*.exe
+*.test
+*.out
+*.so
+*.dll
+*.dylib
+
+# Go
+vendor/
+coverage.out
+coverage.html
+
+# Node
+node_modules/
+.next/
+.turbo/
+.pnpm-store/
+*.log
+
+# Python (tools)
+__pycache__/
+*.pyc
+.venv/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Local config
+.env
+.env.local
+.env.*.local
+*.local.yaml
+
+# Secrets — never commit
+secrets/
+*.pem
+*.key
+!**/testdata/**/*.pem
+!**/testdata/**/*.key
+
+# Generated
+packages/proto/gen/
+packages/sdk-ts/dist/
+**/generated/
+
+# Docker
+.docker/

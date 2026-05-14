@@ -1,0 +1,8 @@
+{
+  "nav": { "home": "Home", "compliance": "Compliance", "contracts": "Contracts", "billing": "Billing" },
+  "home": {
+    "kicker": "Decree 53/2022/ND-CP compliant",
+    "title": "Sovereign Cloud Vietnam",
+    "subtitle": "Managed Kubernetes and bare-metal in Hanoi and Ho Chi Minh City."
+  }
+}

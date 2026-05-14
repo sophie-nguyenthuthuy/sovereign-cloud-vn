@@ -1,0 +1,39 @@
+# Published price catalog. VND only. Changes require finance CODEOWNERS review.
+# All prices exclude VAT; the VAT rate is per-line because relief windows
+# (e.g. 8% under Resolution 43/2022/QH15) can apply to some categories.
+
+items:
+  - sku: k8s.control-plane.standard
+    name_vi: Mặt phẳng điều khiển K8s (chuẩn)
+    name_en: Managed K8s control plane (standard)
+    unit: cluster-hour
+    unit_price_vnd: 8500
+    vat_rate: 10
+
+  - sku: k8s.worker.4vcpu-16gb
+    name_vi: Worker K8s 4vCPU 16GB
+    name_en: K8s worker 4vCPU 16GB
+    unit: node-hour
+    unit_price_vnd: 9200
+    vat_rate: 10
+
+  - sku: baremetal.amd.epyc-7763-256g
+    name_vi: Máy chủ bare-metal EPYC 7763 / 256GB
+    name_en: Bare metal EPYC 7763 / 256GB
+    unit: host-hour
+    unit_price_vnd: 78000
+    vat_rate: 10
+
+  - sku: storage.block.ssd-nvme
+    name_vi: Lưu trữ block SSD NVMe
+    name_en: Block storage SSD NVMe
+    unit: GB-month
+    unit_price_vnd: 4800
+    vat_rate: 10
+
+  - sku: network.egress.vn
+    name_vi: Băng thông ra (trong nước)
+    name_en: Egress (in-country)
+    unit: GB
+    unit_price_vnd: 0
+    vat_rate: 10

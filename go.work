@@ -1,0 +1,11 @@
+go 1.22
+
+use (
+	./apps/api
+	./services/billing
+	./services/compliance
+	./services/k8s-broker
+	./services/baremetal
+	./services/contracts
+	./packages/sdk-go
+)

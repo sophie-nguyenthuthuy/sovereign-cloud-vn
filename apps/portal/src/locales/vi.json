@@ -1,0 +1,8 @@
+{
+  "nav": { "home": "Trang chủ", "compliance": "Tuân thủ", "contracts": "Hợp đồng", "billing": "Thanh toán" },
+  "home": {
+    "kicker": "Tuân thủ Nghị định 53/2022/NĐ-CP",
+    "title": "Sovereign Cloud Việt Nam",
+    "subtitle": "Managed Kubernetes và máy chủ bare-metal đặt tại Hà Nội và TP. HCM."
+  }
+}

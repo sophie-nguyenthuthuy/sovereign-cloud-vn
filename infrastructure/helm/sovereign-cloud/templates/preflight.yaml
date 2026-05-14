@@ -1,0 +1,5 @@
+{{- include "scvn.assertVNRegion" . -}}
+{{- /*
+  This template fails the install if the requested region is not VN. It
+  produces no Kubernetes objects.
+*/ -}}

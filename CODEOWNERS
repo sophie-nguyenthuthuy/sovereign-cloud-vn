@@ -1,0 +1,15 @@
+# Default owners — required reviewer for any change
+*                                   @scvn/platform-leads
+
+# Compliance, contracts, audit — legal/compliance gating
+/docs/compliance/                   @scvn/legal @scvn/security
+/contracts/                         @scvn/legal @scvn/finance
+/services/compliance/               @scvn/security @scvn/platform-leads
+/services/contracts/                @scvn/legal @scvn/platform-leads
+
+# Billing & invoicing — finance gating
+/services/billing/                  @scvn/finance @scvn/platform-leads
+
+# Infrastructure — SRE gating
+/infrastructure/                    @scvn/sre @scvn/security
+/.github/workflows/                 @scvn/sre @scvn/security

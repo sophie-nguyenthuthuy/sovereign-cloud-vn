@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - network-policy-egress.yaml
+  - api-deployment.yaml
+  - billing-deployment.yaml
+  - compliance-deployment.yaml
+  - k8s-broker-deployment.yaml
+  - baremetal-deployment.yaml
+  - contracts-deployment.yaml
+  - portal-deployment.yaml
+commonLabels:
+  app.kubernetes.io/part-of: sovereign-cloud-vn

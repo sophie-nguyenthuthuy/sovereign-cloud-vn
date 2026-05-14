@@ -1,0 +1,17 @@
+apiVersion: v2
+name: sovereign-cloud
+description: Sovereign Cloud Vietnam platform (Decree 53/2022 compliant)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+maintainers:
+  - name: Sovereign Cloud VN
+    email: platform@scvn.example
+home: https://scvn.example
+sources:
+  - https://github.com/scvn/sovereign-cloud-vn
+keywords:
+  - vietnam
+  - decree-53
+  - sovereign-cloud
+  - managed-kubernetes

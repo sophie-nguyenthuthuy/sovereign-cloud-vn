@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portal
+  namespace: sovereign-cloud
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: portal }
+  template:
+    metadata:
+      labels: { app: portal, scvn.io/region: vn-hn-1 }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: portal
+          image: registry.vn-hn-1.scvn.local/portal:latest
+          ports: [{ containerPort: 3000 }]
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits:   { cpu: 500m, memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          livenessProbe: { httpGet: { path: /healthz, port: 3000 } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: portal
+  namespace: sovereign-cloud
+spec:
+  selector: { app: portal }
+  ports: [{ port: 80, targetPort: 3000 }]

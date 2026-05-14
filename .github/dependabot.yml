@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: "/apps/api"
+    schedule: { interval: weekly }
+  - package-ecosystem: gomod
+    directory: "/services/billing"
+    schedule: { interval: weekly }
+  - package-ecosystem: gomod
+    directory: "/services/compliance"
+    schedule: { interval: weekly }
+  - package-ecosystem: gomod
+    directory: "/services/k8s-broker"
+    schedule: { interval: weekly }
+  - package-ecosystem: gomod
+    directory: "/services/baremetal"
+    schedule: { interval: weekly }
+  - package-ecosystem: gomod
+    directory: "/services/contracts"
+    schedule: { interval: weekly }
+  - package-ecosystem: npm
+    directory: "/apps/portal"
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directory: "/apps/api"
+    schedule: { interval: weekly }
