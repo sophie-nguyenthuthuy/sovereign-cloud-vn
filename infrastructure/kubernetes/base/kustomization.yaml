@@ -10,5 +10,7 @@ resources:
   - baremetal-deployment.yaml
   - contracts-deployment.yaml
   - portal-deployment.yaml
-commonLabels:
-  app.kubernetes.io/part-of: sovereign-cloud-vn
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: sovereign-cloud-vn
+    includeSelectors: false
